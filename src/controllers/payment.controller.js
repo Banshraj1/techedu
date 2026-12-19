@@ -3,8 +3,6 @@ import { asyncHandler } from "../utils/index.js";
 import { User } from "../model/user.model.js";
 import crypto from "crypto";
 import dotenv from "dotenv";
-// import Cookies from "nodemailer/lib/fetch/cookies.js";
-// import { response } from "express";
 dotenv.config({});
 export const instance = new Razorpay({
     key_id: process.env.RAZORPAY_KEY_ID,
@@ -63,10 +61,10 @@ const paymentVerification = async (req, res) => {
         });
     }
     const user = req.user;
-    console.log("user from payment controller", user);
+    // console.log("user from payment controller", user);
     const premiumUser = await User.findById(user._id).select("-password");
     const response = premiumUser.makeUserPremium();
-    console.log(response);
+    // console.log(response);
     const accessToken = await premiumUser.generateAcessToken();
     const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
     return res

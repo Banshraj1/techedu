@@ -21,6 +21,8 @@ const router = Router();
 // router.route("/hello").get((req,res,next)=>{
 //     res.send("Hello ")
 // })
+import { getPlaylistById } from "../controllers/playlist.controller.js";
+router.route("/p/get/playlist/:playlistId").get(getPlaylistById); // no need of admin verification
 
 router.route("/register").post(authLimit, registerUser);
 router.route("/verifyOTP").post(authLimit, verifyOTP);
@@ -46,6 +48,7 @@ import { RoutingRule$ } from "@aws-sdk/client-s3";
 router.route("/payment/process").post(verifyJwt, paymentProcess);
 router.route("/getkey").get(verifyJwt, getKey);
 router.route("/paymentVerification").post(verifyJwt, paymentVerification);
+
 // import {
 //     getOTP,
 //     registerUser as verifiedRegister,

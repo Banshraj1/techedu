@@ -314,10 +314,10 @@ const aboutUser = asyncHandler(async (req, res) => {
 });
 
 const getCurrentUser = asyncHandler(async (req, res) => {
+    // this function get curr user
     console.log("get curr user hit");
-
     const user = req.user;
-    console.log("user", user);
+    // console.log("user from getCurrUser function ::: user.controller.js::",user);
 
     if (!user) {
         console.log("user not found");
@@ -340,6 +340,26 @@ const getCurrentUser = asyncHandler(async (req, res) => {
         })
         .json(
             new ApiResponse(200, response, "Current user found successfully"),
+        );
+});
+
+const makeUserPremium = asyncHandler(async (req, res) => {
+    const user = req.user;
+    if (!user) {
+        console.log("user not found");
+        throw new ApiError(404, "unauthorised access");
+    }
+    const response = await User.findById(user._id).select("-password");
+    const premiumUserResponse = await response.makeUserPremium();
+    if (!premiumUserResponse) {
+        throw new ApiError(505, "Error during making user premium");
+    }
+    console.log(premiumUserResponse);
+    premiumUser = User.findById(premiumUserResponse._id).select("-password");
+    return res
+        .status(200)
+        .json(
+            new ApiResponse(200, premiumUser, "User made premium successfully"),
         );
 });
 
@@ -401,6 +421,7 @@ export {
     logoutUser,
     deleteUser,
     aboutUser,
+    makeUserPremium,
     getCurrentUser,
     expandWatchHistory,
     compressWatchHistory,

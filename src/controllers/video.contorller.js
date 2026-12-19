@@ -83,6 +83,7 @@ const videoUploader = asyncHandler(async (req, res) => {
         rating,
         owner,
         title,
+        isPremiumVideo,
     } = req.body;
 
     if (!verifiedAdmin) {
@@ -149,12 +150,13 @@ const videoUploader = asyncHandler(async (req, res) => {
         title: title || "some title " + Math.random() * 1000,
         url: `https://${process.env.AWS_BUCKET_NAME}.s3.${process.env.AWS_REGION}.amazonaws.com/${folderStructure}/${ffmpegProccessedResponse.lessonId}/index.m3u8`,
         thumbnail: uploadedthumbnailResponse.secure_url || {},
-        duration: videoMetadata.format.duration,
         thumbnailDetails: {} || uploadedthumbnailResponse,
         videoDetails: videoMetadata.format,
+        duration: videoMetadata.format.duration,
         size: videoMetadata.format.size,
         owner: owner,
         isPublished: isPublished,
+        isPremium: isPremiumVideo ? true : false,
         description: description,
     });
     if (!newVideo) {
@@ -290,6 +292,51 @@ const publishVideo = asyncHandler(async (req, res) => {
         .json(new ApiResponse(200, myVideo, "Video published successfully"));
 });
 
+const makePrivate = asyncHandler(async (req, res) => {
+    const verifiedAdmin = req.admin;
+    const { videoId } = req.body;
+    const myVideo = await Video.findById(videoId);
+    if (!myVideo) {
+        throw new ApiError(404, "Video not found");
+    }
+    if (!verifiedAdmin) {
+        throw new ApiError(401, "Unauthorised access::Admin not found");
+    }
+    if (myVideo.isPremium) {
+        throw new ApiError(400, "Video is already private");
+    }
+    const privateResponse = await myVideo.makePrivate();
+    if (!privateResponse) {
+        throw new ApiError(500, "Failed to make video private");
+    }
+    return res
+        .status(200)
+        .json(new ApiResponse(200, myVideo, "Video is now private"));
+});
+const makePublic = asyncHandler(async (req, res) => {
+    const verifiedAdmin = req.admin;
+    const { videoId } = req.body;
+    const myVideo = await Video.findById(videoId);
+    if (!myVideo) {
+        throw new ApiError(404, "Video not found");
+    }
+    if (!verifiedAdmin) {
+        throw new ApiError(401, "Unauthorised access::Admin not found");
+    }
+    if (myVideo.isPremium == false) {
+        throw new ApiError(400, "Video is already public");
+    }
+    const privateResponse = await myVideo.makePublic();
+    if (!privateResponse) {
+        throw new ApiError(500, "Failed to make video public");
+    }
+    return res
+        .status(200)
+        .json(
+            new ApiResponse(200, myVideo, "Video is now publically avalible"),
+        );
+});
+
 const banVideo = asyncHandler(async (req, res) => {
     const verifiedAdmin = req.admin;
     const { videoId } = req.body;
@@ -363,6 +410,8 @@ export {
     deleteVideo,
     getVideoById,
     publishVideo,
+    makePublic,
+    makePrivate,
     banVideo,
     updateVideoDetails,
 };

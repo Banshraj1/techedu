@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+// this model is not in use it was only for development purpose
 
 const awsVideoSchema = new mongoose.Schema(
     {
@@ -106,4 +107,4 @@ const awsVideoSchema = new mongoose.Schema(
     { timestamps: true },
 );
 
-export const awsVideo=mongoose.model("aswVideo",awsVideoSchema);
+export const awsVideo = mongoose.model("aswVideo", awsVideoSchema);

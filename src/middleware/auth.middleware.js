@@ -14,19 +14,19 @@ export const verifyJwt = asyncHandler(async (req, res, next) => {
 
     console.log("inside verify jwt");
     
-    console.log(token);
+    // console.log(token);
 
     if (!token) {
-      console.log("throwing error");
+      console.log("throwing error in verify jwt");
       throw new ApiError(404,"Access token not found");      
     }
-    console.log("here");
+    // console.log("here");
     const SECRET_KEY = process.env.ACCESSTOKENSECRET;
     const isVerified = await jwt.verify(token, SECRET_KEY);
 
     
     if (!isVerified) {
-      throw new ApiError(400,"unauthorised access");
+      throw new ApiError(400,"unauthorised access || wrong access token");
     }
     console.log(isVerified);
 

@@ -37,6 +37,15 @@ router
     .route("/watch-history/compress:videoId")
     .patch(verifyJwt, compressWatchHistory);
 
+import {
+    paymentProcess,
+    getKey,
+    paymentVerification,
+} from "../controllers/payment.controller.js";
+import { RoutingRule$ } from "@aws-sdk/client-s3";
+router.route("/payment/process").post(verifyJwt, paymentProcess);
+router.route("/getkey").get(verifyJwt, getKey);
+router.route("/paymentVerification").post(verifyJwt, paymentVerification);
 // import {
 //     getOTP,
 //     registerUser as verifiedRegister,

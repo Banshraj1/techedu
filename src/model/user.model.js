@@ -31,6 +31,11 @@ const userSchema = new mongoose.Schema(
             type: Boolean,
             default: false,
         },
+        isPremium: {
+            type: Boolean,
+            default: false,
+            // required:true,
+        },
         //DOB: {
         //  type: Date,
         //  required: true,
@@ -77,6 +82,7 @@ userSchema.methods.generateAcessToken = async function () {
             // username:this.username ,
             email: this.email,
             phone: this.phone,
+            isPremium: this.isPremium,
         }, //data
         process.env.ACCESSTOKENSECRET, //secret key
         {
@@ -93,6 +99,10 @@ userSchema.methods.generateAcessToken = async function () {
 
 userSchema.methods.saveAccessToken = async function (token) {
     this.accessToken = token;
+    return this.save();
+};
+userSchema.methods.makeUserPremium = async function () {
+    this.isPremium = true;
     return this.save();
 };
 userSchema.methods.addInWatchHistory = function (videoId) {
